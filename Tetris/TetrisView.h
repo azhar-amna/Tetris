@@ -1,30 +1,24 @@
-
-// TetrisView.h : interface of the CTetrisView class
-//
-
 #pragma once
-
 
 class CTetrisView : public CView
 {
-protected: // create from serialization only
+protected:
 	CTetrisView() noexcept;
 	DECLARE_DYNCREATE(CTetrisView)
 
-// Attributes
 public:
 	CTetrisDoc* GetDocument() const;
 
-// Operations
-public:
+	
+	void DrawPiece(CDC* pDC);     
+	void DrawBoard(CDC* pDC);      
 
-// Overrides
+	
 public:
-	virtual void OnDraw(CDC* pDC);  // overridden to draw this view
+	virtual void OnDraw(CDC* pDC);
 	virtual BOOL PreCreateWindow(CREATESTRUCT& cs);
-protected:
+	virtual void OnInitialUpdate();     
 
-// Implementation
 public:
 	virtual ~CTetrisView();
 #ifdef _DEBUG
@@ -33,14 +27,15 @@ public:
 #endif
 
 protected:
+	afx_msg void OnTimer(UINT_PTR nIDEvent);
+	afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
 
-// Generated message map functions
-protected:
 	DECLARE_MESSAGE_MAP()
 };
 
-#ifndef _DEBUG  // debug version in TetrisView.cpp
+#ifndef _DEBUG
 inline CTetrisDoc* CTetrisView::GetDocument() const
-   { return reinterpret_cast<CTetrisDoc*>(m_pDocument); }
+{
+	return reinterpret_cast<CTetrisDoc*>(m_pDocument);
+}
 #endif
-

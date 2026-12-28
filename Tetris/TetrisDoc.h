@@ -1,33 +1,31 @@
-
-// TetrisDoc.h : interface of the CTetrisDoc class
-//
-
-
 #pragma once
-
+#include "Game.h"         
 
 class CTetrisDoc : public CDocument
 {
-protected: // create from serialization only
+protected:
 	CTetrisDoc() noexcept;
 	DECLARE_DYNCREATE(CTetrisDoc)
 
-// Attributes
+	
+public:
+	Game m_game;                           // ← yeh add karo
+
+	Game& GetGame() { return m_game; }     // ← yeh bhi add karo
+
+
 public:
 
-// Operations
-public:
-
-// Overrides
+	
 public:
 	virtual BOOL OnNewDocument();
 	virtual void Serialize(CArchive& ar);
 #ifdef SHARED_HANDLERS
 	virtual void InitializeSearchContent();
 	virtual void OnDrawThumbnail(CDC& dc, LPRECT lprcBounds);
-#endif // SHARED_HANDLERS
+#endif
 
-// Implementation
+	
 public:
 	virtual ~CTetrisDoc();
 #ifdef _DEBUG
@@ -36,13 +34,9 @@ public:
 #endif
 
 protected:
-
-// Generated message map functions
-protected:
 	DECLARE_MESSAGE_MAP()
 
 #ifdef SHARED_HANDLERS
-	// Helper function that sets search content for a Search Handler
 	void SetSearchContent(const CString& value);
-#endif // SHARED_HANDLERS
+#endif
 };
