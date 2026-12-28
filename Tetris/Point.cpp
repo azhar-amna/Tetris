@@ -1,0 +1,7 @@
+#include "pch.h"
+#include "Point.h"
+
+void Point::set(int x, int y) {
+	this->x = x;
+	this->y = y;
+}
