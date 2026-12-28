@@ -198,6 +198,7 @@
     <ClInclude Include="FourBlocks.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="Globals.h" />
     <ClInclude Include="LeftLShape.h" />
     <ClInclude Include="LeftStair.h" />
     <ClInclude Include="LShape.h" />
