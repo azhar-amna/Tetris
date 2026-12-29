@@ -1,5 +1,9 @@
 #pragma once
-class RightLShape
+#include "LShape.h"
+
+class RightLShape : public LShape
 {
+public:
+	RightLShape();
 };
 

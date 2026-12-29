@@ -62,3 +62,18 @@ COLORREF Game::getCellColor(int col, int row) {
 void Game::setCellColor(int c, int r, int val) {
 
 }
+
+bool Game::MoveDown() {
+	return false;
+}
+
+bool Game::MoveLeft() {
+	return false;
+}
+
+bool Game::MoveRight() {
+	return false;
+}
+
+void Game::PlacePiece() {
+}

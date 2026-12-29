@@ -27,7 +27,6 @@ public:
 	
 
 	virtual void rotateAntiClock() = 0;
-
 	virtual ~TetrisPiece();
 };
 

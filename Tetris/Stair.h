@@ -1,5 +1,12 @@
 #pragma once
-class Stair
+#include "TetrisPiece.h"
+
+class Stair : public TetrisPiece
 {
+protected:
+	FourBlocks State[2];
+public:	
+	Stair();
+	void rotateAntiClock();
 };
 
