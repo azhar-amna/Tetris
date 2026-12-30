@@ -1,5 +1,9 @@
 #pragma once
-class RightStair
+#include "Stair.h"
+
+class RightStair : public Stair
 {
+public:
+	RightStair();
 };
 

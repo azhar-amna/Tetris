@@ -34,10 +34,4 @@ void TetrisPiece::setCurrentState(int state) {
 	currentState = state;
 }
 
-void TetrisPiece::rotateAntiClock() {
-
-}
-
-TetrisPiece::~TetrisPiece() {
-
-}
+TetrisPiece::~TetrisPiece() {}
