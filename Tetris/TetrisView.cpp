@@ -1,4 +1,5 @@
-
+// TetrisView.cpp : implementation of the CTetrisView class
+//
 
 #include "pch.h"
 #include "framework.h"
@@ -22,8 +23,10 @@ BEGIN_MESSAGE_MAP(CTetrisView, CView)
 END_MESSAGE_MAP()
 
 
+
 CTetrisView::CTetrisView() noexcept
 {
+
 }
 
 CTetrisView::~CTetrisView()
@@ -35,11 +38,25 @@ BOOL CTetrisView::PreCreateWindow(CREATESTRUCT& cs)
 	return CView::PreCreateWindow(cs);
 }
 
+
+
 void CTetrisView::OnInitialUpdate()
 {
 	CView::OnInitialUpdate();
 
+	// resize the window so the 15 x 20 board fits exactly
+	CFrameWnd* pFrame = GetParentFrame();
+	CRect frameRect, viewRect;
+	pFrame->GetWindowRect(&frameRect);
+	GetClientRect(&viewRect);
+	pFrame->SetWindowPos(nullptr, 0, 0,
+		frameRect.Width() + 15 * BLOCK_WIDTH + 150 - viewRect.Width(),
+		frameRect.Height() + 20 * BLOCK_HEIGHT - viewRect.Height(),
+		SWP_NOMOVE | SWP_NOZORDER);
+
+	m_paused = false;
 	SetTimer(1, 500, NULL);
+	Invalidate();
 }
 
 void CTetrisView::OnDraw(CDC* pDC)
@@ -49,10 +66,29 @@ void CTetrisView::OnDraw(CDC* pDC)
 	if (!pDoc)
 		return;
 
-	DrawBoard(pDC);
-	DrawPiece(pDC);
-	DrawInfo(pDC);
-	DrawNextPiece(pDC);
+	// double buffering: draw off screen, so no flicker
+	CMemDC memDC(*pDC, this);
+	CDC& dc = memDC.GetDC();
+
+	CRect client;
+	GetClientRect(&client);
+	dc.FillSolidRect(&client, RGB(240, 240, 240));
+
+	DrawBoard(&dc);
+	DrawPiece(&dc);
+
+	CString text;
+	text.Format(_T("Score: %d"), pDoc->GetGame().GetScore());
+	int x = 15 * BLOCK_WIDTH + 20;
+	dc.SetBkMode(TRANSPARENT);
+	dc.TextOut(x, 20, text);
+	dc.TextOut(x, 60, _T("Arrows: move"));
+	dc.TextOut(x, 80, _T("Up: rotate"));
+	dc.TextOut(x, 100, _T("Space: drop"));
+	dc.TextOut(x, 120, _T("P: pause"));
+	dc.TextOut(x, 140, _T("Ctrl+N: new game"));
+	if (m_paused)
+		dc.TextOut(x, 180, _T("PAUSED"));
 }
 
 void CTetrisView::DrawBoard(CDC* pDC)
@@ -121,71 +157,9 @@ void CTetrisView::DrawPiece(CDC* pDC)
 	pDC->SelectObject(pOldBrush);
 }
 
-void CTetrisView::DrawInfo(CDC* pDC)
-{
-	CTetrisDoc* pDoc = GetDocument();
-	Game& game = pDoc->GetGame();
-
-	int startX = 15 * BLOCK_WIDTH + 20;
-	int startY = 30;
-
-	CString str;
-
-	pDC->SetBkMode(TRANSPARENT);
-	pDC->SetTextColor(RGB(0, 0, 0));
-
-	str.Format(_T("Score: %d"), game.GetScore());
-	pDC->TextOut(startX, startY, str);
-
-	str.Format(_T("Level: %d"), game.GetLevel());
-	pDC->TextOut(startX, startY + 30, str);
-
-	str.Format(_T("Lines: %d"), game.GetLines());
-	pDC->TextOut(startX, startY + 60, str);
-}
-
-void CTetrisView::DrawNextPiece(CDC* pDC)
-{
-	CTetrisDoc* pDoc = GetDocument();
-	Game& game = pDoc->GetGame();
-
-	TetrisPiece* nextPiece = game.GetNextPiecePtr();
-	if (nextPiece == nullptr)
-		return;
-
-	FourBlocks* blocks = nextPiece->getFourBlocks();
-	if (blocks == nullptr)
-		return;
-
-	int startX = 15 * BLOCK_WIDTH + 30;
-	int startY = 150;
-
-	pDC->SetBkMode(TRANSPARENT);
-	pDC->TextOut(startX, startY - 25, _T("Next:"));
-
-	COLORREF color = nextPiece->getColor();
-	CBrush brush(color);
-	CBrush* pOldBrush = pDC->SelectObject(&brush);
-
-	for (int i = 0; i < 4; i++)
-	{
-		int bx = blocks->blockPts[i].x;
-		int by = blocks->blockPts[i].y;
-
-		int left = startX + bx * BLOCK_WIDTH;
-		int top = startY + by * BLOCK_HEIGHT;
-		int right = left + BLOCK_WIDTH;
-		int bottom = top + BLOCK_HEIGHT;
-
-		pDC->Rectangle(left, top, right, bottom);
-	}
-
-	pDC->SelectObject(pOldBrush);
-}
-
 void CTetrisView::OnTimer(UINT_PTR nIDEvent)
 {
-	if (nIDEvent == 1)
+	if (nIDEvent == 1 && !m_paused)
 	{
 		CTetrisDoc* pDoc = GetDocument();
 		Game& game = pDoc->GetGame();
@@ -197,6 +171,7 @@ void CTetrisView::OnTimer(UINT_PTR nIDEvent)
 			return;
 		}
 
+		// Piece neeche move karo
 		if (!game.MoveDown())
 		{
 			game.PlacePiece();
@@ -204,7 +179,7 @@ void CTetrisView::OnTimer(UINT_PTR nIDEvent)
 			game.selectNextPiece();
 		}
 
-		Invalidate();
+		Invalidate(FALSE);   // no background erase, less flicker
 	}
 
 	CView::OnTimer(nIDEvent);
@@ -218,8 +193,24 @@ void CTetrisView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 	if (game.IsGameOver())
 		return;
 
+	if (nChar == 'P')
+		m_paused = !m_paused;
+
+	if (m_paused)
+	{
+		Invalidate(FALSE);
+		return;
+	}
+
 	switch (nChar)
 	{
+	case VK_SPACE:       
+		while (game.MoveDown()) {}
+		game.PlacePiece();
+		game.clearCompleteRows();
+		game.selectNextPiece();
+		break;
+
 	case VK_LEFT:
 		game.MoveLeft();
 		break;
@@ -228,18 +219,19 @@ void CTetrisView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 		game.MoveRight();
 		break;
 
-	case VK_UP:
+	case VK_UP:        
 		game.rotatePiece();
 		break;
 
-	case VK_DOWN:
+	case VK_DOWN:       
 		game.MoveDown();
 		break;
 	}
 
-	Invalidate();
+	Invalidate(FALSE);   
 	CView::OnKeyDown(nChar, nRepCnt, nFlags);
 }
+
 
 
 #ifdef _DEBUG

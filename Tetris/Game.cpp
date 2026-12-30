@@ -62,3 +62,12 @@ COLORREF Game::getCellColor(int col, int row) {
 void Game::setCellColor(int c, int r, int val) {
 
 }
+
+void Game::Reset() {
+	for (int r = 0; r < rows; r++)
+		for (int c = 0; c < cols; c++)
+			board[r][c] = 0;   
+	score = 0;
+	isGameOver = false;
+	selectNextPiece();
+}

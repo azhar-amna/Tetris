@@ -1,5 +1,5 @@
 #pragma once
-#include "Game.h"         
+#include "Game.h"
 
 class CTetrisDoc : public CDocument
 {
@@ -7,16 +7,11 @@ protected:
 	CTetrisDoc() noexcept;
 	DECLARE_DYNCREATE(CTetrisDoc)
 
-	
 public:
-	Game m_game;                           // ← yeh add karo
+	Game m_game;
 
-	Game& GetGame() { return m_game; }     // ← yeh bhi add karo
+	Game& GetGame() { return m_game; }
 
-
-public:
-
-	
 public:
 	virtual BOOL OnNewDocument();
 	virtual void Serialize(CArchive& ar);
@@ -25,7 +20,6 @@ public:
 	virtual void OnDrawThumbnail(CDC& dc, LPRECT lprcBounds);
 #endif
 
-	
 public:
 	virtual ~CTetrisDoc();
 #ifdef _DEBUG
