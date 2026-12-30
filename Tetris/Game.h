@@ -20,7 +20,7 @@ private:
 public:
 	Game();
 	~Game();
-
+	void Reset();
 	void selectNextPiece();
 	void rotatePiece();
 	void clearCompleteRows();

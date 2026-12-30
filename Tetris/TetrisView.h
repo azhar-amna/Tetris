@@ -3,16 +3,17 @@
 class CTetrisView : public CView
 {
 protected:
+	bool m_paused = false;
 	CTetrisView() noexcept;
 	DECLARE_DYNCREATE(CTetrisView)
 
 public:
 	CTetrisDoc* GetDocument() const;
 
+
 	void DrawPiece(CDC* pDC);
 	void DrawBoard(CDC* pDC);
-	void DrawInfo(CDC* pDC);
-	void DrawNextPiece(CDC* pDC);
+
 
 public:
 	virtual void OnDraw(CDC* pDC);
