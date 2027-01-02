@@ -4,6 +4,7 @@ class CTetrisView : public CView
 {
 protected:
 	bool m_paused = false;
+	int m_dropInterval = 500;
 	CTetrisView() noexcept;
 	DECLARE_DYNCREATE(CTetrisView)
 
@@ -28,6 +29,7 @@ public:
 #endif
 
 protected:
+	void UpdateDropTimer();
 	afx_msg void OnTimer(UINT_PTR nIDEvent);
 	afx_msg void OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags);
 

@@ -20,15 +20,11 @@ static bool Fits(int** board, int rows, int cols, TetrisPiece* piece, int row, i
 		int c = col + blocks->blockPts[i].x;
 		int r = row + blocks->blockPts[i].y;
 
-		if (c < 0 || c >= cols || r < 0 || r >= rows) {
-			AfxMessageBox(_T("out of bounds"));
+		if (c < 0 || c >= cols || r < 0 || r >= rows)
 			return false;
-		}
+
 		if (board[r][c] != 0)
-		{
-			AfxMessageBox(_T("cell occupied"));
 			return false;
-		}
 	}
 	return true;
 }
@@ -114,7 +110,6 @@ void Game::rotatePiece() {
 	piecePtr->rotateAntiClock();
 
 	if (!Fits(board, rows, cols, piecePtr, currentRow, currentCol)) {
-		piecePtr->setCurrentState(oldState);
 		while (piecePtr->getCurrentState() != oldState) {
 			piecePtr->rotateAntiClock();
 		}
@@ -123,27 +118,33 @@ void Game::rotatePiece() {
 
 void Game::clearCompleteRows() {
 	int cleared = 0;
-	for (int r = rows - 1; r >= 0; r--) {
+	int writeRow = rows - 1;
+
+	for (int readRow = rows - 1; readRow >= 0; readRow--) {
 		bool full = true;
 		for (int c = 0; c < cols; c++) {
-			if (board[r][c] == 0) {
+			if (board[readRow][c] == 0) {
 				full = false;
 				break;
 			}
 		}
+
 		if (full) {
-			for (int r2 = r; r2 > 0; r2--) {
-				for (int c = 0; c < cols; c++) {
-					board[r2][c] = board[r2 - 1][c];
-				}
-			}
-			for (int c = 0; c < cols; c++) {
-				board[0][c] = 0;
-			}
 			cleared++;
-			r++;
+			continue;
 		}
+
+		if (writeRow != readRow) {
+			for (int c = 0; c < cols; c++)
+				board[writeRow][c] = board[readRow][c];
+		}
+		writeRow--;
 	}
+
+	for (int r = writeRow; r >= 0; r--)
+		for (int c = 0; c < cols; c++)
+			board[r][c] = 0;
+
 	if (cleared > 0) {
 		lines += cleared;
 		score += cleared * 100;

@@ -58,7 +58,8 @@ void CTetrisView::OnInitialUpdate()
         SWP_NOMOVE | SWP_NOZORDER);
 
     m_paused = false;
-    SetTimer(1, 500, NULL);
+    m_dropInterval = 500;
+    SetTimer(1, m_dropInterval, NULL);
     Invalidate();
 }
 
@@ -85,13 +86,15 @@ void CTetrisView::OnDraw(CDC* pDC)
 	int x = 15 * BLOCK_WIDTH + 20;
 	dc.SetBkMode(TRANSPARENT);
 	dc.TextOut(x, 20, text);
-	dc.TextOut(x, 60, _T("Arrows: move"));
-	dc.TextOut(x, 80, _T("Up: rotate"));
-	dc.TextOut(x, 100, _T("Space: drop"));
-	dc.TextOut(x, 120, _T("P: pause"));
-	dc.TextOut(x, 140, _T("Ctrl+N: new game"));
+	text.Format(_T("Level: %d"), pDoc->GetGame().GetLevel());
+	dc.TextOut(x, 50, text);
+	dc.TextOut(x, 80, _T("Arrows: move"));
+	dc.TextOut(x, 100, _T("Up: rotate"));
+	dc.TextOut(x, 120, _T("Space: drop"));
+	dc.TextOut(x, 140, _T("P: pause"));
+	dc.TextOut(x, 160, _T("Ctrl+N: new game"));
 	if (m_paused)
-		dc.TextOut(x, 180, _T("PAUSED"));
+		dc.TextOut(x, 200, _T("PAUSED"));
 }
 
 void CTetrisView::DrawBoard(CDC* pDC)
@@ -160,6 +163,19 @@ void CTetrisView::DrawPiece(CDC* pDC)
 	pDC->SelectObject(pOldBrush);
 }
 
+void CTetrisView::UpdateDropTimer()
+{
+	int interval = 500 - (GetDocument()->GetGame().GetLevel() - 1) * 40;
+	if (interval < 120)
+		interval = 120;
+
+	if (interval != m_dropInterval)
+	{
+		m_dropInterval = interval;
+		SetTimer(1, m_dropInterval, NULL);
+	}
+}
+
 void CTetrisView::OnTimer(UINT_PTR nIDEvent)
 {
 	if (nIDEvent == 1 && !m_paused)
@@ -180,6 +196,7 @@ void CTetrisView::OnTimer(UINT_PTR nIDEvent)
 			game.PlacePiece();
 		}
 
+		UpdateDropTimer();
 		Invalidate(FALSE);   // no background erase, less flicker
 	}
 
@@ -227,6 +244,7 @@ void CTetrisView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 		break;
 	}
 
+	UpdateDropTimer();
 	Invalidate(FALSE);   
 	CView::OnKeyDown(nChar, nRepCnt, nFlags);
 }
