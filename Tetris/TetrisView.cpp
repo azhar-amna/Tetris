@@ -42,21 +42,24 @@ BOOL CTetrisView::PreCreateWindow(CREATESTRUCT& cs)
 
 void CTetrisView::OnInitialUpdate()
 {
-	CView::OnInitialUpdate();
+    CView::OnInitialUpdate();
 
-	// resize the window so the 15 x 20 board fits exactly
-	CFrameWnd* pFrame = GetParentFrame();
-	CRect frameRect, viewRect;
-	pFrame->GetWindowRect(&frameRect);
-	GetClientRect(&viewRect);
-	pFrame->SetWindowPos(nullptr, 0, 0,
-		frameRect.Width() + 15 * BLOCK_WIDTH + 150 - viewRect.Width(),
-		frameRect.Height() + 20 * BLOCK_HEIGHT - viewRect.Height(),
-		SWP_NOMOVE | SWP_NOZORDER);
+    CFrameWnd* pFrame = GetParentFrame();
+    CRect frameRect, viewRect;
+    pFrame->GetWindowRect(&frameRect);
+    GetClientRect(&viewRect);
 
-	m_paused = false;
-	SetTimer(1, 500, NULL);
-	Invalidate();
+    int extraWidth = 160;
+    int extraHeight = 120; // enough for title bar, menu, toolbar, borders
+
+    pFrame->SetWindowPos(nullptr, 0, 0,
+        frameRect.Width() + 15 * BLOCK_WIDTH + extraWidth - viewRect.Width(),
+        frameRect.Height() + 20 * BLOCK_HEIGHT + extraHeight - viewRect.Height(),
+        SWP_NOMOVE | SWP_NOZORDER);
+
+    m_paused = false;
+    SetTimer(1, 500, NULL);
+    Invalidate();
 }
 
 void CTetrisView::OnDraw(CDC* pDC)
@@ -175,8 +178,6 @@ void CTetrisView::OnTimer(UINT_PTR nIDEvent)
 		if (!game.MoveDown())
 		{
 			game.PlacePiece();
-			game.clearCompleteRows();
-			game.selectNextPiece();
 		}
 
 		Invalidate(FALSE);   // no background erase, less flicker
@@ -207,8 +208,6 @@ void CTetrisView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 	case VK_SPACE:       
 		while (game.MoveDown()) {}
 		game.PlacePiece();
-		game.clearCompleteRows();
-		game.selectNextPiece();
 		break;
 
 	case VK_LEFT:
